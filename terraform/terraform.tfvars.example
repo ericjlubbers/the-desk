@@ -1,0 +1,32 @@
+# =============================================================================
+# THE DESK - Terraform Variables
+# =============================================================================
+# Copy this file to terraform.tfvars and fill in your values.
+# DO NOT commit terraform.tfvars to git (it's in .gitignore)
+# =============================================================================
+
+# REQUIRED: Your GCP project ID
+project_id = "the-desk-484516"
+
+# Domain for The Desk
+domain = "desk.coloradosun.com"
+
+# Region and zone
+region = "us-central1"
+zone   = "us-central1-a"
+
+# Admin email(s) for IAP SSH access and alerts
+# Add your email to get SSH access and monitoring alerts
+admin_emails = ["eric@coloradosun.com"]
+alert_email  = "eric@coloradosun.com"
+
+# =============================================================================
+# OAUTH CREDENTIALS
+# =============================================================================
+# Leave these empty for initial deployment.
+# After creating OAuth credentials in Google Cloud Console, you can either:
+#   1. Add them here and run terraform apply again, OR
+#   2. Update them directly in Secret Manager (recommended)
+#
+# google_client_id     = ""
+# google_client_secret = ""
