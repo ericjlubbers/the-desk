@@ -22,7 +22,9 @@ LOG_FILE="/var/log/the-desk-setup.log"
 # Pin this to a specific version tag after verifying the current running version:
 #   desk-cmd "sudo docker inspect outline --format '{{.Config.Image}}'"
 # Using :latest risks auto-pulling breaking DB migrations on reboot (Feb 2026 incident).
-OUTLINE_IMAGE="docker.getoutline.com/outlinewiki/outline:latest"
+# To upgrade: edit this tag, run terraform apply, then run desk-update on the VM.
+# Available tags: https://hub.docker.com/r/outlinewiki/outline/tags
+OUTLINE_IMAGE="docker.getoutline.com/outlinewiki/outline:1.6.1"
 
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
@@ -63,8 +65,11 @@ mkdir -p "$DATA_DIR/postgres"
 mkdir -p "$DATA_DIR/redis"
 mkdir -p "$DATA_DIR/minio"
 mkdir -p "$DATA_DIR/outline"
+mkdir -p "$DATA_DIR/outline/uploads"
 
-# Outline local file storage runs as UID 1000 inside the container
+# Outline local file storage runs as UID 1000 inside the container.
+# Pre-creating the uploads subdirectory here ensures it has correct ownership
+# even after a container recreate (which would otherwise create it as root).
 chown -R 1000:1000 "$DATA_DIR/outline"
 
 # -----------------------------------------------------------------------------
@@ -125,6 +130,10 @@ OUTLINE_SECRET_KEY=$(get_secret "the-desk-outline-secret-key")
 OUTLINE_UTILS_SECRET=$(get_secret "the-desk-outline-utils-secret")
 GOOGLE_CLIENT_ID=$(get_secret_optional "the-desk-google-client-id")
 GOOGLE_CLIENT_SECRET=$(get_secret_optional "the-desk-google-client-secret")
+SLACK_CLIENT_ID=$(get_secret_optional "the-desk-slack-key")
+SLACK_CLIENT_SECRET=$(get_secret_optional "the-desk-slack-secret")
+SLACK_VERIFICATION_TOKEN=$(get_secret_optional "the-desk-slack-verification-token")
+SLACK_APP_ID=$(get_secret_optional "the-desk-slack-app-id")
 
 # -----------------------------------------------------------------------------
 # Create Docker Compose Configuration
@@ -269,7 +278,6 @@ AWS_SECRET_ACCESS_KEY=${MINIO_SECRET_KEY}
 AWS_REGION=us-east-1
 AWS_S3_UPLOAD_BUCKET_URL=http://minio:9000
 AWS_S3_UPLOAD_BUCKET_NAME=outline-data
-AWS_S3_UPLOAD_MAX_SIZE=26214400
 AWS_S3_FORCE_PATH_STYLE=true
 AWS_S3_ACL=private
 
@@ -285,6 +293,12 @@ WEB_CONCURRENCY=2
 # Google OAuth
 GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
 GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+
+# Slack integration
+SLACK_CLIENT_ID=${SLACK_CLIENT_ID}
+SLACK_CLIENT_SECRET=${SLACK_CLIENT_SECRET}
+SLACK_VERIFICATION_TOKEN=${SLACK_VERIFICATION_TOKEN}
+SLACK_APP_ID=${SLACK_APP_ID}
 
 # Optional features
 COLLABORATION_URL=
